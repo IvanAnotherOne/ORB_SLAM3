@@ -42,7 +42,7 @@ namespace ORB_SLAM3
 
     int ORBmatcher::SearchByProjection(Frame &F, const vector<MapPoint*> &vpMapPoints, const float th, const bool bFarPoints, const float thFarPoints)
     {
-        int nmatches=0, left = 0, right = 0;
+        int nmatches=0;
 
         const bool bFactor = th!=1.0;
 
@@ -131,11 +131,9 @@ namespace ORB_SLAM3
                             if(F.Nleft != -1 && F.mvLeftToRightMatch[bestIdx] != -1){ //Also match with the stereo observation at right camera
                                 F.mvpMapPoints[F.mvLeftToRightMatch[bestIdx] + F.Nleft] = pMP;
                                 nmatches++;
-                                right++;
                             }
 
                             nmatches++;
-                            left++;
                         }
                     }
                 }
@@ -198,13 +196,11 @@ namespace ORB_SLAM3
                         if(F.Nleft != -1 && F.mvRightToLeftMatch[bestIdx] != -1){ //Also match with the stereo observation at right camera
                             F.mvpMapPoints[F.mvRightToLeftMatch[bestIdx]] = pMP;
                             nmatches++;
-                            left++;
                         }
 
 
                         F.mvpMapPoints[bestIdx + F.Nleft]=pMP;
                         nmatches++;
-                        right++;
                     }
                 }
             }
@@ -1164,26 +1160,21 @@ namespace ORB_SLAM3
 
         const int nMPs = vpMapPoints.size();
 
-        // For debbuging
-        int count_notMP = 0, count_bad=0, count_isinKF = 0, count_negdepth = 0, count_notinim = 0, count_dist = 0, count_normal=0, count_notidx = 0, count_thcheck = 0;
         for(int i=0; i<nMPs; i++)
         {
             MapPoint* pMP = vpMapPoints[i];
 
             if(!pMP)
             {
-                count_notMP++;
                 continue;
             }
 
             if(pMP->isBad())
             {
-                count_bad++;
                 continue;
             }
             else if(pMP->IsInKeyFrame(pKF))
             {
-                count_isinKF++;
                 continue;
             }
 
@@ -1193,7 +1184,6 @@ namespace ORB_SLAM3
             // Depth must be positive
             if(p3Dc(2)<0.0f)
             {
-                count_negdepth++;
                 continue;
             }
 
@@ -1204,7 +1194,6 @@ namespace ORB_SLAM3
             // Point must be inside the image
             if(!pKF->IsInImage(uv(0),uv(1)))
             {
-                count_notinim++;
                 continue;
             }
 
@@ -1217,7 +1206,6 @@ namespace ORB_SLAM3
 
             // Depth must be inside the scale pyramid of the image
             if(dist3D<minDistance || dist3D>maxDistance) {
-                count_dist++;
                 continue;
             }
 
@@ -1226,7 +1214,6 @@ namespace ORB_SLAM3
 
             if(PO.dot(Pn)<0.5*dist3D)
             {
-                count_normal++;
                 continue;
             }
 
@@ -1239,7 +1226,6 @@ namespace ORB_SLAM3
 
             if(vIndices.empty())
             {
-                count_notidx++;
                 continue;
             }
 
@@ -1321,8 +1307,6 @@ namespace ORB_SLAM3
                 }
                 nFused++;
             }
-            else
-                count_thcheck++;
 
         }
 

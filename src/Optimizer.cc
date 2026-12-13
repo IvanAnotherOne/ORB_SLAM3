@@ -305,8 +305,6 @@ void Optimizer::BundleAdjustment(const vector<KeyFrame *> &vpKFs, const vector<M
             double dist = vector_dist.norm();
             if(dist > 1)
             {
-                int numMonoBadPoints = 0, numMonoOptPoints = 0;
-                int numStereoBadPoints = 0, numStereoOptPoints = 0;
                 vector<MapPoint*> vpMonoMPsOpt, vpStereoMPsOpt;
 
                 for(size_t i2=0, iend=vpEdgesMono.size(); i2<iend;i2++)
@@ -323,16 +321,8 @@ void Optimizer::BundleAdjustment(const vector<KeyFrame *> &vpKFs, const vector<M
                     if(pMP->isBad())
                         continue;
 
-                    if(e->chi2()>5.991 || !e->isDepthPositive())
-                    {
-                        numMonoBadPoints++;
-
-                    }
-                    else
-                    {
-                        numMonoOptPoints++;
+                    if(!(e->chi2()>5.991 || !e->isDepthPositive()))
                         vpMonoMPsOpt.push_back(pMP);
-                    }
 
                 }
 
@@ -350,15 +340,8 @@ void Optimizer::BundleAdjustment(const vector<KeyFrame *> &vpKFs, const vector<M
                     if(pMP->isBad())
                         continue;
 
-                    if(e->chi2()>7.815 || !e->isDepthPositive())
-                    {
-                        numStereoBadPoints++;
-                    }
-                    else
-                    {
-                        numStereoOptPoints++;
+                    if(!(e->chi2()>7.815 || !e->isDepthPositive()))
                         vpStereoMPsOpt.push_back(pMP);
-                    }
                 }
             }
         }
@@ -1275,8 +1258,6 @@ void Optimizer::LocalBundleAdjustment(KeyFrame *pKF, bool* pbStopFlag, Map* pMap
     const float thHuberMono = sqrt(5.991);
     const float thHuberStereo = sqrt(7.815);
 
-    int nPoints = 0;
-
     int nEdges = 0;
 
     for(list<MapPoint*>::iterator lit=lLocalMapPoints.begin(), lend=lLocalMapPoints.end(); lit!=lend; lit++)
@@ -1288,7 +1269,6 @@ void Optimizer::LocalBundleAdjustment(KeyFrame *pKF, bool* pbStopFlag, Map* pMap
         vPoint->setId(id);
         vPoint->setMarginalized(true);
         optimizer.addVertex(vPoint);
-        nPoints++;
 
         const map<KeyFrame*,tuple<int,int>> observations = pMP->GetObservations();
 
@@ -1573,7 +1553,6 @@ void Optimizer::OptimizeEssentialGraph(Map* pMap, KeyFrame* pLoopKF, KeyFrame* p
     const Eigen::Matrix<double,7,7> matLambda = Eigen::Matrix<double,7,7>::Identity();
 
     // Set Loop edges
-    int count_loop = 0;
     for(map<KeyFrame *, set<KeyFrame *> >::const_iterator mit = LoopConnections.begin(), mend=LoopConnections.end(); mit!=mend; mit++)
     {
         KeyFrame* pKF = mit->first;
@@ -1599,7 +1578,6 @@ void Optimizer::OptimizeEssentialGraph(Map* pMap, KeyFrame* pLoopKF, KeyFrame* p
             e->information() = matLambda;
 
             optimizer.addEdge(e);
-            count_loop++;
             sInsertedEdges.insert(make_pair(min(nIDi,nIDj),max(nIDi,nIDj)));
         }
     }
@@ -2157,10 +2135,6 @@ int Optimizer::OptimizeSim3(KeyFrame *pKF1, KeyFrame *pKF2, vector<MapPoint *> &
     const float deltaHuber = sqrt(th2);
 
     int nCorrespondences = 0;
-    int nBadMPs = 0;
-    int nInKF2 = 0;
-    int nOutKF2 = 0;
-    int nMatchWithoutMP = 0;
 
     vector<int> vIdsOnlyInKF2;
 
@@ -2202,14 +2176,11 @@ int Optimizer::OptimizeSim3(KeyFrame *pKF1, KeyFrame *pKF2, vector<MapPoint *> &
             }
             else
             {
-                nBadMPs++;
                 continue;
             }
         }
         else
         {
-            nMatchWithoutMP++;
-
             //TODO The 3D position in KF1 doesn't exist
             if(!pMP2->isBad())
             {
@@ -2267,8 +2238,6 @@ int Optimizer::OptimizeSim3(KeyFrame *pKF1, KeyFrame *pKF2, vector<MapPoint *> &
             kpUn2 = pKF2->mvKeysUn[i2];
             obs2 << kpUn2.pt.x, kpUn2.pt.y;
             inKF2 = true;
-
-            nInKF2++;
         }
         else
         {
@@ -2280,7 +2249,6 @@ int Optimizer::OptimizeSim3(KeyFrame *pKF1, KeyFrame *pKF2, vector<MapPoint *> &
             kpUn2 = cv::KeyPoint(cv::Point2f(x, y), pMP2->mnTrackScaleLevel);
 
             inKF2 = false;
-            nOutKF2++;
         }
 
         ORB_SLAM3::EdgeInverseSim3ProjectXYZ* e21 = new ORB_SLAM3::EdgeInverseSim3ProjectXYZ();
@@ -2309,7 +2277,6 @@ int Optimizer::OptimizeSim3(KeyFrame *pKF1, KeyFrame *pKF2, vector<MapPoint *> &
 
     // Check inliers
     int nBad=0;
-    int nBadOutKF2 = 0;
     for(size_t i=0; i<vpEdges12.size();i++)
     {
         ORB_SLAM3::EdgeSim3ProjectXYZ* e12 = vpEdges12[i];
@@ -2326,11 +2293,6 @@ int Optimizer::OptimizeSim3(KeyFrame *pKF1, KeyFrame *pKF2, vector<MapPoint *> &
             vpEdges12[i]=static_cast<ORB_SLAM3::EdgeSim3ProjectXYZ*>(NULL);
             vpEdges21[i]=static_cast<ORB_SLAM3::EdgeInverseSim3ProjectXYZ*>(NULL);
             nBad++;
-
-            if(!vbIsInKF2[i])
-            {
-                nBadOutKF2++;
-            }
             continue;
         }
 
@@ -3440,7 +3402,6 @@ void Optimizer::InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &sc
     optimizer.addVertex(VS);
 
     // Graph edges
-    int count_edges = 0;
     for(size_t i=0;i<vpKFs.size();i++)
     {
         KeyFrame* pKFi = vpKFs[i];
@@ -3464,7 +3425,6 @@ void Optimizer::InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &sc
 
                 continue;
             }
-            count_edges++;
             EdgeInertialGS* ei = new EdgeInertialGS(pKFi->mpImuPreintegrated);
             ei->setVertex(0,dynamic_cast<g2o::OptimizableGraph::Vertex*>(VP1));
             ei->setVertex(1,dynamic_cast<g2o::OptimizableGraph::Vertex*>(VV1));
@@ -3515,7 +3475,6 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
     Map* pCurrentMap = pMainKF->GetMap();
 
     // Set fixed KeyFrame vertices
-    int numInsertedPoints = 0;
     for(KeyFrame* pKFi : vpFixedKF)
     {
         if(pKFi->isBad() || pKFi->GetMap() != pCurrentMap)
@@ -3545,7 +3504,6 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
                     {
                         vpMPs.push_back(pMPi);
                         pMPi->mnBALocalForMerge=pMainKF->mnId;
-                        numInsertedPoints++;
                     }
         }
 
@@ -3554,7 +3512,6 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
 
     // Set non fixed Keyframe vertices
     set<KeyFrame*> spAdjustKF(vpAdjustKF.begin(), vpAdjustKF.end());
-    numInsertedPoints = 0;
     for(KeyFrame* pKFi : vpAdjustKF)
     {
         if(pKFi->isBad() || pKFi->GetMap() != pCurrentMap)
@@ -3581,7 +3538,6 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
                     {
                         vpMPs.push_back(pMPi);
                         pMPi->mnBALocalForMerge = pMainKF->mnId;
-                        numInsertedPoints++;
                     }
                 }
             }
@@ -3632,15 +3588,12 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
 
 
         const map<KeyFrame*,tuple<int,int>> observations = pMPi->GetObservations();
-        int nEdges = 0;
         //SET EDGES
         for(map<KeyFrame*,tuple<int,int>>::const_iterator mit=observations.begin(); mit!=observations.end(); mit++)
         {
             KeyFrame* pKF = mit->first;
             if(pKF->isBad() || pKF->mnId>maxKFid || pKF->mnBALocalForMerge != pMainKF->mnId || !pKF->GetMapPoint(get<0>(mit->second)))
                 continue;
-
-            nEdges++;
 
             const cv::KeyPoint &kpUn = pKF->mvKeysUn[get<0>(mit->second)];
 
@@ -3862,8 +3815,6 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
         g2o::SE3Quat SE3quat = vSE3->estimate();
         Sophus::SE3f Tiw(SE3quat.rotation().cast<float>(), SE3quat.translation().cast<float>());
 
-        int numMonoBadPoints = 0, numMonoOptPoints = 0;
-        int numStereoBadPoints = 0, numStereoOptPoints = 0;
         vector<MapPoint*> vpMonoMPsOpt, vpStereoMPsOpt;
         vector<MapPoint*> vpMonoMPsBad, vpStereoMPsBad;
 
@@ -3883,13 +3834,10 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
 
             if(e->chi2()>5.991 || !e->isDepthPositive())
             {
-                numMonoBadPoints++;
                 vpMonoMPsBad.push_back(pMP);
-
             }
             else
             {
-                numMonoOptPoints++;
                 vpMonoMPsOpt.push_back(pMP);
             }
 
@@ -3911,12 +3859,10 @@ void Optimizer::LocalBundleAdjustment(KeyFrame* pMainKF,vector<KeyFrame*> vpAdju
 
             if(e->chi2()>7.815 || !e->isDepthPositive())
             {
-                numStereoBadPoints++;
                 vpStereoMPsBad.push_back(pMP);
             }
             else
             {
-                numStereoOptPoints++;
                 vpStereoMPsOpt.push_back(pMP);
             }
         }
@@ -4833,8 +4779,6 @@ int Optimizer::PoseInertialOptimizationLastKeyFrame(Frame *pFrame, bool bRecInit
     H.block<9,9>(0,0)+= ei->GetHessian2();
     H.block<3,3>(9,9) += egr->GetHessian2();
     H.block<3,3>(12,12) += ear->GetHessian2();
-
-    int tot_in = 0, tot_out = 0;
     for(size_t i=0, iend=vpEdgesMono.size(); i<iend; i++)
     {
         EdgeMonoOnlyPose* e = vpEdgesMono[i];
@@ -4844,10 +4788,7 @@ int Optimizer::PoseInertialOptimizationLastKeyFrame(Frame *pFrame, bool bRecInit
         if(!pFrame->mvbOutlier[idx])
         {
             H.block<6,6>(0,0) += e->GetHessian();
-            tot_in++;
         }
-        else
-            tot_out++;
     }
 
     for(size_t i=0, iend=vpEdgesStereo.size(); i<iend; i++)
@@ -4859,10 +4800,7 @@ int Optimizer::PoseInertialOptimizationLastKeyFrame(Frame *pFrame, bool bRecInit
         if(!pFrame->mvbOutlier[idx])
         {
             H.block<6,6>(0,0) += e->GetHessian();
-            tot_in++;
         }
-        else
-            tot_out++;
     }
 
     pFrame->mpcpi = new ConstraintPoseImu(VP->estimate().Rwb,VP->estimate().twb,VV->estimate(),VG->estimate(),VA->estimate(),H);
@@ -5246,8 +5184,6 @@ int Optimizer::PoseInertialOptimizationLastFrame(Frame *pFrame, bool bRecInit)
     H.block<3,3>(27,27) += Har.block<3,3>(3,3);
 
     H.block<15,15>(0,0) += ep->GetHessian();
-
-    int tot_in = 0, tot_out = 0;
     for(size_t i=0, iend=vpEdgesMono.size(); i<iend; i++)
     {
         EdgeMonoOnlyPose* e = vpEdgesMono[i];
@@ -5257,10 +5193,7 @@ int Optimizer::PoseInertialOptimizationLastFrame(Frame *pFrame, bool bRecInit)
         if(!pFrame->mvbOutlier[idx])
         {
             H.block<6,6>(15,15) += e->GetHessian();
-            tot_in++;
         }
-        else
-            tot_out++;
     }
 
     for(size_t i=0, iend=vpEdgesStereo.size(); i<iend; i++)
@@ -5272,10 +5205,7 @@ int Optimizer::PoseInertialOptimizationLastFrame(Frame *pFrame, bool bRecInit)
         if(!pFrame->mvbOutlier[idx])
         {
             H.block<6,6>(15,15) += e->GetHessian();
-            tot_in++;
         }
-        else
-            tot_out++;
     }
 
     H = Marginalize(H,0,14);

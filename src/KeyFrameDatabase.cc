@@ -148,7 +148,6 @@ vector<KeyFrame*> KeyFrameDatabase::DetectLoopCandidates(KeyFrame* pKF, float mi
 
     int minCommonWords = maxCommonWords*0.8f;
 
-    int nscores=0;
 
     // Compute similarity score. Retain the matches whose score is higher than minScore
     for(list<KeyFrame*>::iterator lit=lKFsSharingWords.begin(), lend= lKFsSharingWords.end(); lit!=lend; lit++)
@@ -157,7 +156,6 @@ vector<KeyFrame*> KeyFrameDatabase::DetectLoopCandidates(KeyFrame* pKF, float mi
 
         if(pKFi->mnLoopWords>minCommonWords)
         {
-            nscores++;
 
             float si = mpVoc->score(pKF->mBowVec,pKFi->mBowVec);
 
@@ -289,7 +287,6 @@ void KeyFrameDatabase::DetectCandidates(KeyFrame* pKF, float minScore,vector<Key
 
         int minCommonWords = maxCommonWords*0.8f;
 
-        int nscores=0;
 
         // Compute similarity score. Retain the matches whose score is higher than minScore
         for(list<KeyFrame*>::iterator lit=lKFsSharingWordsLoop.begin(), lend= lKFsSharingWordsLoop.end(); lit!=lend; lit++)
@@ -298,7 +295,6 @@ void KeyFrameDatabase::DetectCandidates(KeyFrame* pKF, float minScore,vector<Key
 
             if(pKFi->mnLoopWords>minCommonWords)
             {
-                nscores++;
 
                 float si = mpVoc->score(pKF->mBowVec,pKFi->mBowVec);
 
@@ -377,7 +373,6 @@ void KeyFrameDatabase::DetectCandidates(KeyFrame* pKF, float minScore,vector<Key
 
         int minCommonWords = maxCommonWords*0.8f;
 
-        int nscores=0;
 
         // Compute similarity score. Retain the matches whose score is higher than minScore
         for(list<KeyFrame*>::iterator lit=lKFsSharingWordsMerge.begin(), lend=lKFsSharingWordsMerge.end(); lit!=lend; lit++)
@@ -386,7 +381,6 @@ void KeyFrameDatabase::DetectCandidates(KeyFrame* pKF, float minScore,vector<Key
 
             if(pKFi->mnMergeWords>minCommonWords)
             {
-                nscores++;
 
                 float si = mpVoc->score(pKF->mBowVec,pKFi->mBowVec);
 
@@ -518,7 +512,6 @@ void KeyFrameDatabase::DetectBestCandidates(KeyFrame *pKF, vector<KeyFrame*> &vp
 
     list<pair<float,KeyFrame*> > lScoreAndMatch;
 
-    int nscores=0;
 
     // Compute similarity score.
     for(list<KeyFrame*>::iterator lit=lKFsSharingWords.begin(), lend= lKFsSharingWords.end(); lit!=lend; lit++)
@@ -527,7 +520,6 @@ void KeyFrameDatabase::DetectBestCandidates(KeyFrame *pKF, vector<KeyFrame*> &vp
 
         if(pKFi->mnPlaceRecognitionWords>minCommonWords)
         {
-            nscores++;
             float si = mpVoc->score(pKF->mBowVec,pKFi->mBowVec);
             pKFi->mPlaceRecognitionScore=si;
             lScoreAndMatch.push_back(make_pair(si,pKFi));
@@ -649,7 +641,6 @@ void KeyFrameDatabase::DetectNBestCandidates(KeyFrame *pKF, vector<KeyFrame*> &v
 
     list<pair<float,KeyFrame*> > lScoreAndMatch;
 
-    int nscores=0;
 
     // Compute similarity score.
     for(list<KeyFrame*>::iterator lit=lKFsSharingWords.begin(), lend= lKFsSharingWords.end(); lit!=lend; lit++)
@@ -658,7 +649,6 @@ void KeyFrameDatabase::DetectNBestCandidates(KeyFrame *pKF, vector<KeyFrame*> &v
 
         if(pKFi->mnPlaceRecognitionWords>minCommonWords)
         {
-            nscores++;
             float si = mpVoc->score(pKF->mBowVec,pKFi->mBowVec);
             pKFi->mPlaceRecognitionScore=si;
             lScoreAndMatch.push_back(make_pair(si,pKFi));
@@ -770,7 +760,6 @@ vector<KeyFrame*> KeyFrameDatabase::DetectRelocalizationCandidates(Frame *F, Map
 
     list<pair<float,KeyFrame*> > lScoreAndMatch;
 
-    int nscores=0;
 
     // Compute similarity score.
     for(list<KeyFrame*>::iterator lit=lKFsSharingWords.begin(), lend= lKFsSharingWords.end(); lit!=lend; lit++)
@@ -779,7 +768,6 @@ vector<KeyFrame*> KeyFrameDatabase::DetectRelocalizationCandidates(Frame *F, Map
 
         if(pKFi->mnRelocWords>minCommonWords)
         {
-            nscores++;
             float si = mpVoc->score(F->mBowVec,pKFi->mBowVec);
             pKFi->mRelocScore=si;
             lScoreAndMatch.push_back(make_pair(si,pKFi));

@@ -1453,8 +1453,6 @@ void LoopClosing::MergeLocal()
         //TODO DEBUG to know which are the KFs that had been moved to the other map
     }
 
-    int numPointsWithCorrection = 0;
-
     //for(MapPoint* pMPi : spLocalWindowMPs)
     set<MapPoint*>::iterator itMP = spLocalWindowMPs.begin();
     while(itMP != spLocalWindowMPs.end())
@@ -1470,7 +1468,6 @@ void LoopClosing::MergeLocal()
         if(vCorrectedSim3.find(pKFref) == vCorrectedSim3.end())
         {
             itMP = spLocalWindowMPs.erase(itMP);
-            numPointsWithCorrection++;
             continue;
         }
         g2o::Sim3 g2oCorrectedSwi = vCorrectedSim3[pKFref].inverse();
@@ -2144,7 +2141,6 @@ void LoopClosing::SearchAndFuse(const vector<KeyFrame*> &vConectedKFs, vector<Ma
     //cout << "FUSE-POSE: Intially there are " << vConectedKFs.size() << " KFs" << endl;
     for(auto mit=vConectedKFs.begin(), mend=vConectedKFs.end(); mit!=mend;mit++)
     {
-        int num_replaces = 0;
         KeyFrame* pKF = (*mit);
         Map* pMap = pKF->GetMap();
         Sophus::SE3f Tcw = pKF->GetPose();
@@ -2165,7 +2161,6 @@ void LoopClosing::SearchAndFuse(const vector<KeyFrame*> &vConectedKFs, vector<Ma
             MapPoint* pRep = vpReplacePoints[i];
             if(pRep)
             {
-                num_replaces += 1;
                 pRep->Replace(vpMapPoints[i]);
             }
         }

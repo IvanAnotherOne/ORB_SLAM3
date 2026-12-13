@@ -341,13 +341,10 @@ void Atlas::PostLoad()
     }
 
     mspMaps.clear();
-    unsigned long int numKF = 0, numMP = 0;
     for(Map* pMi : mvpBackupMaps)
     {
         mspMaps.insert(pMi);
         pMi->PostLoad(mpKeyFrameDB, mpORBVocabulary, mpCams);
-        numKF += pMi->GetAllKeyFrames().size();
-        numMP += pMi->GetAllMapPoints().size();
     }
     mvpBackupMaps.clear();
 }
