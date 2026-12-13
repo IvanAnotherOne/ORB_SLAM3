@@ -169,8 +169,8 @@ public:
         setEstimate(ImuCamPose(_Rwc, _twc, pKF));
     }
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     virtual void setToOriginImpl() {
         }
@@ -196,8 +196,8 @@ public:
     VertexVelocity(KeyFrame* pKF);
     VertexVelocity(Frame* pF);
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     virtual void setToOriginImpl() {
         }
@@ -217,8 +217,8 @@ public:
     VertexGyroBias(KeyFrame* pKF);
     VertexGyroBias(Frame* pF);
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     virtual void setToOriginImpl() {
         }
@@ -239,8 +239,8 @@ public:
     VertexAccBias(KeyFrame* pKF);
     VertexAccBias(Frame* pF);
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     virtual void setToOriginImpl() {
         }
@@ -280,8 +280,8 @@ public:
         setEstimate(GDirection(pRwg));
     }
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     virtual void setToOriginImpl() {
         }
@@ -304,8 +304,8 @@ public:
         setEstimate(ps);
     }
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     virtual void setToOriginImpl(){
         setEstimate(1.0);
@@ -327,8 +327,8 @@ public:
         setEstimate(InvDepthPoint(invDepth, u, v, pHostKF));
     }
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     virtual void setToOriginImpl() {
         }
@@ -347,8 +347,8 @@ public:
     EdgeMono(int cam_idx_=0): cam_idx(cam_idx_){
     }
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const g2o::VertexSBAPointXYZ* VPoint = static_cast<const g2o::VertexSBAPointXYZ*>(_vertices[0]);
@@ -395,8 +395,8 @@ public:
     EdgeMonoOnlyPose(const Eigen::Vector3f &Xw_, int cam_idx_=0):Xw(Xw_.cast<double>()),
         cam_idx(cam_idx_){}
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const VertexPose* VPose = static_cast<const VertexPose*>(_vertices[0]);
@@ -429,8 +429,8 @@ public:
 
     EdgeStereo(int cam_idx_=0): cam_idx(cam_idx_){}
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const g2o::VertexSBAPointXYZ* VPoint = static_cast<const g2o::VertexSBAPointXYZ*>(_vertices[0]);
@@ -471,8 +471,8 @@ public:
     EdgeStereoOnlyPose(const Eigen::Vector3f &Xw_, int cam_idx_=0):
         Xw(Xw_.cast<double>()), cam_idx(cam_idx_){}
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const VertexPose* VPose = static_cast<const VertexPose*>(_vertices[0]);
@@ -499,8 +499,8 @@ public:
 
     EdgeInertial(IMU::Preintegrated* pInt);
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError();
     virtual void linearizeOplus();
@@ -553,8 +553,8 @@ public:
     // EdgeInertialGS(IMU::Preintegrated* pInt);
     EdgeInertialGS(IMU::Preintegrated* pInt);
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError();
     virtual void linearizeOplus();
@@ -639,8 +639,8 @@ public:
 
     EdgeGyroRW(){}
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const VertexGyroBias* VG1= static_cast<const VertexGyroBias*>(_vertices[0]);
@@ -675,8 +675,8 @@ public:
 
     EdgeAccRW(){}
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const VertexAccBias* VA1= static_cast<const VertexAccBias*>(_vertices[0]);
@@ -735,8 +735,8 @@ public:
         EIGEN_MAKE_ALIGNED_OPERATOR_NEW
         EdgePriorPoseImu(ConstraintPoseImu* c);
 
-        virtual bool read(std::istream& is){return false;}
-        virtual bool write(std::ostream& os) const{return false;}
+        virtual bool read(std::istream& /*is*/){return false;}
+        virtual bool write(std::ostream& /*os*/) const{return false;}
 
         void computeError();
         virtual void linearizeOplus();
@@ -772,8 +772,8 @@ public:
 
     EdgePriorAcc(const Eigen::Vector3f &bprior_):bprior(bprior_.cast<double>()){}
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const VertexAccBias* VA = static_cast<const VertexAccBias*>(_vertices[0]);
@@ -796,8 +796,8 @@ public:
 
     EdgePriorGyro(const Eigen::Vector3f &bprior_):bprior(bprior_.cast<double>()){}
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const VertexGyroBias* VG = static_cast<const VertexGyroBias*>(_vertices[0]);
@@ -825,8 +825,8 @@ public:
         dtij = deltaT.block<3,1>(0,3);
     }
 
-    virtual bool read(std::istream& is){return false;}
-    virtual bool write(std::ostream& os) const{return false;}
+    virtual bool read(std::istream& /*is*/){return false;}
+    virtual bool write(std::ostream& /*os*/) const{return false;}
 
     void computeError(){
         const VertexPose4DoF* VPi = static_cast<const VertexPose4DoF*>(_vertices[0]);

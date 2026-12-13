@@ -63,7 +63,7 @@ class Bias
 {
     friend class boost::serialization::access;
     template<class Archive>
-    void serialize(Archive & ar, const unsigned int version)
+    void serialize(Archive & ar, const unsigned int /*version*/)
     {
         ar & bax;
         ar & bay;
@@ -144,7 +144,7 @@ class Preintegrated
 {
     friend class boost::serialization::access;
     template<class Archive>
-    void serialize(Archive & ar, const unsigned int version)
+    void serialize(Archive & ar, const unsigned int /*version*/)
     {
         ar & dT;
         ar & boost::serialization::make_array(C.data(), C.size());
@@ -201,8 +201,8 @@ public:
 
     void printMeasurements() const {
         std::cout << "pint meas:\n";
-        for(int i=0; i<mvMeasurements.size(); i++){
-            std::cout << "meas " << mvMeasurements[i].t << std::endl;
+        for(const auto& mvMeas : mvMeasurements){
+            std::cout << "meas " << mvMeas.t << std::endl;
         }
         std::cout << "end pint meas:\n";
     }
@@ -231,7 +231,7 @@ private:
     struct integrable
     {
         template<class Archive>
-        void serialize(Archive & ar, const unsigned int version)
+        void serialize(Archive & ar, const unsigned int /*version*/)
         {
             ar & boost::serialization::make_array(a.data(), a.size());
             ar & boost::serialization::make_array(w.data(), w.size());

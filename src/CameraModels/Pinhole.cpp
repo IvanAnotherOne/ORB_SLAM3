@@ -53,7 +53,7 @@ namespace ORB_SLAM3 {
         return Eigen::Vector2f(point.x, point.y);
     }
 
-    float Pinhole::uncertainty2(const Eigen::Matrix<double,2,1> &p2D)
+    float Pinhole::uncertainty2(const Eigen::Matrix<double,2,1> &/*p2D*/)
     {
         return 1.0;
     }
@@ -104,7 +104,7 @@ namespace ORB_SLAM3 {
     }
 
 
-    bool Pinhole::epipolarConstrain(GeometricCamera* pCamera2,  const cv::KeyPoint &kp1, const cv::KeyPoint &kp2, const Eigen::Matrix3f& R12, const Eigen::Vector3f& t12, const float sigmaLevel, const float unc) {
+    bool Pinhole::epipolarConstrain(GeometricCamera* pCamera2,  const cv::KeyPoint &kp1, const cv::KeyPoint &kp2, const Eigen::Matrix3f& R12, const Eigen::Vector3f& t12, const float /*sigmaLevel*/, const float unc) {
         //Compute Fundamental Matrix
         Eigen::Matrix3f t12x = Sophus::SO3f::hat(t12);
         Eigen::Matrix3f K1 = this->toK_();

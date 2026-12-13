@@ -490,7 +490,7 @@ protected:
     IMU::Preintegrated mBackupImuPreintegrated;
 
     // Backup for Cameras
-    unsigned int mnBackupIdCamera, mnBackupIdCamera2;
+    int mnBackupIdCamera, mnBackupIdCamera2;
 
     // Calibration
     Eigen::Matrix3f mK_;

@@ -21,9 +21,9 @@ add_compile_options(
 # GCC than g++-12's own libstdc++, so executables referencing them fail to link
 # with undefined GLIBCXX_3.4.32 / CXXABI_1.3.15 symbols. Link against the system
 # libstdc++ (which provides those symbols) explicitly so that linking succeeds.
-# if(UNIX AND NOT APPLE AND EXISTS "/usr/lib/x86_64-linux-gnu/libstdc++.so.6")
-#     link_libraries("/usr/lib/x86_64-linux-gnu/libstdc++.so.6")
-# endif()
+if(UNIX AND NOT APPLE AND EXISTS "/usr/lib/x86_64-linux-gnu/libstdc++.so.6")
+    link_libraries("/usr/lib/x86_64-linux-gnu/libstdc++.so.6")
+endif()
 
 LIST(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake_modules)
 

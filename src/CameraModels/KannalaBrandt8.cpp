@@ -20,6 +20,9 @@
 
 #include <boost/serialization/export.hpp>
 #include <opencv2/calib.hpp>
+#include <opencv2/imgproc.hpp>
+#include <opencv2/calib3d.hpp>
+#include <opencv2/geometry.hpp>
 
 //BOOST_CLASS_EXPORT_IMPLEMENT(ORB_SLAM3::KannalaBrandt8)
 
@@ -98,7 +101,7 @@ namespace ORB_SLAM3 {
         return Eigen::Vector2f(point.x, point.y);
     }
 
-    float KannalaBrandt8::uncertainty2(const Eigen::Matrix<double,2,1> &p2D)
+    float KannalaBrandt8::uncertainty2(const Eigen::Matrix<double,2,1> &/*p2D*/)
     {
         /*Eigen::Matrix<double,2,1> c;
         c << mvParameters[2], mvParameters[3];

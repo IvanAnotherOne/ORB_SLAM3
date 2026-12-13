@@ -569,7 +569,7 @@ namespace ORB_SLAM3
     }
 
     bool TwoViewReconstruction::ReconstructH(vector<bool> &vbMatchesInliers, Eigen::Matrix3f &H21, Eigen::Matrix3f &K,
-                                             Sophus::SE3f &T21, vector<cv::Point3f> &vP3D, vector<bool> &vbTriangulated, float minParallax, int minTriangulated)
+                                             Sophus::SE3f &T21, vector<cv::Point3f> &/*vP3D*/, vector<bool> &vbTriangulated, float minParallax, int minTriangulated)
     {
         int N=0;
         for(size_t i=0, iend = vbMatchesInliers.size() ; i<iend; i++)
