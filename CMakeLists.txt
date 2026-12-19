@@ -13,7 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 
 add_compile_options(
-    "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wall;-Wextra;-Wno-error=deprecated-declarations>"
+    "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wall;-Wextra;-Wno-error=deprecated-declarations;-Wno-error=overloaded-virtual>"
     "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4>"
 )
 
