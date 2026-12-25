@@ -112,6 +112,7 @@ public:
     }
 
     Calib(const Calib &calib);
+    Calib& operator=(const Calib &calib) = default;
     Calib(){mbIsSet = false;}
 
     //void Set(const cv::Mat &cvTbc, const float &ng, const float &na, const float &ngw, const float &naw);

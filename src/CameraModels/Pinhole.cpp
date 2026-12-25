@@ -92,8 +92,10 @@ namespace ORB_SLAM3 {
 
 
     cv::Mat Pinhole::toK() {
-        cv::Mat K = (cv::Mat_<float>(3, 3)
-                << mvParameters[0], 0.f, mvParameters[2], 0.f, mvParameters[1], mvParameters[3], 0.f, 0.f, 1.f);
+        cv::Mat K(3, 3, CV_32F);
+        K.at<float>(0,0) = mvParameters[0]; K.at<float>(0,1) = 0.f; K.at<float>(0,2) = mvParameters[2];
+        K.at<float>(1,0) = 0.f;             K.at<float>(1,1) = mvParameters[1]; K.at<float>(1,2) = mvParameters[3];
+        K.at<float>(2,0) = 0.f;             K.at<float>(2,1) = 0.f;             K.at<float>(2,2) = 1.f;
         return K;
     }
 

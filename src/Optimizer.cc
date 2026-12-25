@@ -229,7 +229,7 @@ void Optimizer::BundleAdjustment(const vector<KeyFrame *> &vpKFs, const vector<M
             if(pKF->mpCamera2){
                 int rightIndex = get<1>(mit->second);
 
-                if(rightIndex != -1 && rightIndex < pKF->mvKeysRight.size()){
+                if(rightIndex != -1 && static_cast<size_t>(rightIndex) < pKF->mvKeysRight.size()){
                     rightIndex -= pKF->NLeft;
 
                     Eigen::Matrix<double,2,1> obs;
@@ -664,7 +664,7 @@ void Optimizer::FullInertialBA(Map *pMap, int its, const bool bFixLocal, const l
                 if(pKFi->mpCamera2){ // Monocular right observation
                     int rightIndex = get<1>(mit->second);
 
-                    if(rightIndex != -1 && rightIndex < pKFi->mvKeysRight.size()){
+                    if(rightIndex != -1 && static_cast<size_t>(rightIndex) < pKFi->mvKeysRight.size()){
                         rightIndex -= pKFi->NLeft;
 
                         Eigen::Matrix<double,2,1> obs;
@@ -3160,7 +3160,7 @@ void Optimizer::InertialOptimization(Map *pMap, Eigen::Matrix3d &Rwg, double &sc
     Rwg = VGDir->estimate().Rwg;
 
     //Keyframes velocities and biases
-    const int N = vpKFs.size();
+    const size_t N = vpKFs.size();
     for(size_t i=0; i<N; i++)
     {
         KeyFrame* pKFi = vpKFs[i];
@@ -3325,7 +3325,7 @@ void Optimizer::InertialOptimization(Map *pMap, Eigen::Vector3d &bg, Eigen::Vect
     IMU::Bias b (vb[3],vb[4],vb[5],vb[0],vb[1],vb[2]);
 
     //Keyframes velocities and biases
-    const int N = vpKFs.size();
+    const size_t N = vpKFs.size();
     for(size_t i=0; i<N; i++)
     {
         KeyFrame* pKFi = vpKFs[i];

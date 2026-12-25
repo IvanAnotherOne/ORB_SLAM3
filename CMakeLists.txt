@@ -30,7 +30,7 @@ set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 # trivially bounded (it only ever runs twice), so keep the diagnostic visible but
 # not fatal. Scoped to GNU because Clang has no such warning.
 add_compile_options(
-    "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wall;-Wextra;-Wno-error=deprecated-declarations;-Wno-error=overloaded-virtual>"
+    "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wall;-Wextra>"
     "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4>"
     "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-error=aggressive-loop-optimizations>"
 )

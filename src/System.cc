@@ -24,6 +24,7 @@
 #include <pangolin/pangolin.h>
 #include <iomanip>
 #include <openssl/md5.h>
+#include <openssl/evp.h>
 #include <boost/serialization/base_object.hpp>
 #include <boost/serialization/string.hpp>
 #include <boost/archive/text_iarchive.hpp>
@@ -667,7 +668,7 @@ void System::SaveTrajectoryEuRoC(const string &filename)
     }*/
 
     vector<Map*> vpMaps = mpAtlas->GetAllMaps();
-    int numMaxKFs = 0;
+    size_t numMaxKFs = 0;
     Map* pBiggerMap = nullptr;
     std::cout << "There are " << std::to_string(vpMaps.size()) << " maps in the atlas" << std::endl;
     for(Map* pMap :vpMaps)
@@ -888,7 +889,7 @@ void System::SaveTrajectoryEuRoC(const string &filename, Map* pMap)
 
     vector<Map*> vpMaps = mpAtlas->GetAllMaps();
     Map* pBiggerMap = nullptr;
-    int numMaxKFs = 0;
+    size_t numMaxKFs = 0;
     for(Map* pMap :vpMaps)
     {
         if(pMap->GetAllKeyFrames().size() > numMaxKFs)
@@ -1003,7 +1004,7 @@ void System::SaveTrajectoryEuRoC(const string &filename, Map* pMap)
 
     vector<Map*> vpMaps = mpAtlas->GetAllMaps();
     Map* pBiggerMap = nullptr;
-    int numMaxKFs = 0;
+    size_t numMaxKFs = 0;
     for(Map* pMap :vpMaps)
     {
         if(pMap->GetAllKeyFrames().size() > numMaxKFs)
@@ -1055,7 +1056,7 @@ void System::SaveKeyFrameTrajectoryEuRoC(const string &filename)
 
     vector<Map*> vpMaps = mpAtlas->GetAllMaps();
     Map* pBiggerMap = nullptr;
-    int numMaxKFs = 0;
+    size_t numMaxKFs = 0;
     for(Map* pMap :vpMaps)
     {
         if(pMap && pMap->GetAllKeyFrames().size() > numMaxKFs)
@@ -1517,18 +1518,22 @@ string System::CalculateCheckSum(string filename, int type)
         return checksum;
     }
 
-    MD5_CTX md5Context;
+    // Migrated from the deprecated OpenSSL 1.0.x MD5_* API to the EVP interface.
+    // EVP_md5() produces a byte-identical digest, so the .voc checksum is unchanged.
+    EVP_MD_CTX* md5Context = EVP_MD_CTX_new();
     char buffer[1024];
 
-    MD5_Init (&md5Context);
+    EVP_DigestInit_ex(md5Context, EVP_md5(), NULL);
     while ( int count = f.readsome(buffer, sizeof(buffer)))
     {
-        MD5_Update(&md5Context, buffer, count);
+        EVP_DigestUpdate(md5Context, buffer, count);
     }
 
     f.close();
 
-    MD5_Final(c, &md5Context );
+    unsigned int mdLen = 0;
+    EVP_DigestFinal_ex(md5Context, c, &mdLen);
+    EVP_MD_CTX_free(md5Context);
 
     for(int i = 0; i < MD5_DIGEST_LENGTH; i++)
     {

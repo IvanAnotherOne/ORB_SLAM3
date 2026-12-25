@@ -252,9 +252,11 @@ std::vector<float> Converter::toQuaternion(const cv::Mat &M)
 
 cv::Mat Converter::tocvSkewMatrix(const cv::Mat &v)
 {
-    return (cv::Mat_<float>(3,3) <<             0, -v.at<float>(2), v.at<float>(1),
-            v.at<float>(2),               0,-v.at<float>(0),
-            -v.at<float>(1),  v.at<float>(0),              0);
+    cv::Mat m(3, 3, CV_32F);
+    m.at<float>(0,0) = 0;               m.at<float>(0,1) = -v.at<float>(2); m.at<float>(0,2) = v.at<float>(1);
+    m.at<float>(1,0) = v.at<float>(2);  m.at<float>(1,1) = 0;               m.at<float>(1,2) = -v.at<float>(0);
+    m.at<float>(2,0) = -v.at<float>(1); m.at<float>(2,1) = v.at<float>(0);  m.at<float>(2,2) = 0;
+    return m;
 }
 
 bool Converter::isRotationMatrix(const cv::Mat &R)

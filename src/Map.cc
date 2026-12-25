@@ -466,19 +466,19 @@ void Map::PostLoad(KeyFrameDatabase* pKFDB, ORBVocabulary* pORBVoc/*, map<long u
     }
 
 
-    if(mnBackupKFinitialID != -1)
+    if(mnBackupKFinitialID != static_cast<unsigned long int>(-1))
     {
         mpKFinitial = mpKeyFrameId[mnBackupKFinitialID];
     }
 
-    if(mnBackupKFlowerID != -1)
+    if(mnBackupKFlowerID != static_cast<unsigned long int>(-1))
     {
         mpKFlowerID = mpKeyFrameId[mnBackupKFlowerID];
     }
 
     mvpKeyFrameOrigins.clear();
     mvpKeyFrameOrigins.reserve(mvBackupKeyFrameOriginsId.size());
-    for(int i = 0; i < mvBackupKeyFrameOriginsId.size(); ++i)
+    for(size_t i = 0; i < mvBackupKeyFrameOriginsId.size(); ++i)
     {
         mvpKeyFrameOrigins.push_back(mpKeyFrameId[mvBackupKeyFrameOriginsId[i]]);
     }
