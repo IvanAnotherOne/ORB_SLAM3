@@ -84,8 +84,12 @@ configure_file(config.h.in ${g2o_SOURCE_DIR}/config.h)
 INCLUDE_DIRECTORIES(
 ${g2o_SOURCE_DIR}/core
 ${g2o_SOURCE_DIR}/types
-${g2o_SOURCE_DIR}/stuff 
-${G2O_EIGEN3_INCLUDE})
+${g2o_SOURCE_DIR}/stuff )
+
+# Eigen is a third-party, header-only library. Expose it as a SYSTEM include so
+# that warnings originating inside Eigen are suppressed even when this project is
+# compiled with -Werror.
+INCLUDE_DIRECTORIES(SYSTEM ${G2O_EIGEN3_INCLUDE})
 
 # Include the subdirectories
 ADD_LIBRARY(g2o ${G2O_LIB_TYPE}

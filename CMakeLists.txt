@@ -7,6 +7,17 @@ ENDIF()
 
 MESSAGE("Build type: " ${CMAKE_BUILD_TYPE})
 
+# Build the example programs only when ORB_SLAM3 is the top-level project (or
+# when explicitly requested). When ORB_SLAM3 is consumed via FetchContent /
+# add_subdirectory this defaults to OFF, so the parent build is not polluted
+# with example targets and does not pay for compiling them.
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+  set(ORB_SLAM3_BUILD_EXAMPLES_DEFAULT ON)
+else()
+  set(ORB_SLAM3_BUILD_EXAMPLES_DEFAULT OFF)
+endif()
+option(ORB_SLAM3_BUILD_EXAMPLES "Build the ORB_SLAM3 example programs" ${ORB_SLAM3_BUILD_EXAMPLES_DEFAULT})
+
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
@@ -38,15 +49,6 @@ MESSAGE(${OpenCV_VERSION})
 find_package(Eigen3 3.1.0 REQUIRED)
 find_package(Pangolin REQUIRED)
 find_package(realsense2)
-
-include_directories(
-${PROJECT_SOURCE_DIR}
-${PROJECT_SOURCE_DIR}/include
-${PROJECT_SOURCE_DIR}/include/CameraModels
-${PROJECT_SOURCE_DIR}/Thirdparty/Sophus
-${EIGEN3_INCLUDE_DIR}
-${Pangolin_INCLUDE_DIRS}
-)
 
 set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/lib)
 
@@ -110,31 +112,51 @@ include/SerializationUtils.h
 include/Config.h
 include/Settings.h)
 
+target_include_directories(${PROJECT_NAME} PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/CameraModels
+    ${CMAKE_CURRENT_SOURCE_DIR}/Thirdparty/Sophus
+)
+# Third-party headers are marked SYSTEM so that warnings inside them are suppressed
+# even when the consuming project compiles with -Werror
+target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC
+    ${EIGEN3_INCLUDE_DIR}
+    ${OpenCV_INCLUDE_DIRS}
+    ${Pangolin_INCLUDE_DIRS}
+)
+
 add_subdirectory(Thirdparty/DBoW2)
 add_subdirectory(Thirdparty/g2o)
 
-target_link_libraries(${PROJECT_NAME}
-${OpenCV_LIBS}
-${EIGEN3_LIBS}
-${Pangolin_LIBRARIES}
-DBoW2
-g2o
--lboost_serialization
--lcrypto
+# OpenCV and Pangolin appear in ORB_SLAM3's public headers, so they must
+# propagate to consumers (PUBLIC). DBoW2 and g2o are implementation details of
+# the shared library (their headers are reachable through the PUBLIC project-
+# root include dir), so they are linked PRIVATE. Eigen is header-only and is
+# already exposed as a SYSTEM include above.
+target_link_libraries(${PROJECT_NAME} PUBLIC
+    ${OpenCV_LIBS}
+    ${Pangolin_LIBRARIES}
+)
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    DBoW2
+    g2o
+    -lboost_serialization
+    -lcrypto
 )
 
 # If RealSense SDK is found the library is added and its examples compiled
 if(realsense2_FOUND)
-    include_directories(${PROJECT_NAME}
-    ${realsense_INCLUDE_DIR}
-    )
-    target_link_libraries(${PROJECT_NAME}
-    ${realsense2_LIBRARY}
-    )
+    # RealSense is used by the library and the (optional) RealSense examples but
+    # not by ORB_SLAM3's public headers. Expose it as a SYSTEM include so the
+    # examples compile, and link it privately.
+    target_include_directories(${PROJECT_NAME} SYSTEM PUBLIC ${realsense_INCLUDE_DIR})
+    target_link_libraries(${PROJECT_NAME} PRIVATE ${realsense2_LIBRARY})
 endif()
 
 
 # Build examples
+if(ORB_SLAM3_BUILD_EXAMPLES)
 
 # RGB-D examples
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/Examples/RGB-D)
@@ -386,3 +408,5 @@ if(realsense2_FOUND)
             Examples_old/Stereo-Inertial/stereo_inertial_realsense_D435i.cc)
     target_link_libraries(stereo_inertial_realsense_D435i_old ${PROJECT_NAME})
 endif()
+
+endif() # ORB_SLAM3_BUILD_EXAMPLES
