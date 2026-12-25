@@ -147,7 +147,10 @@ namespace ORB_SLAM3 {
         double y = xyz_trans[1];
         double z = xyz_trans[2];
 
-        auto projectJac = -pCamera->projectJac(xyz_trans);
+        // Evaluate into a concrete matrix: binding the lazy negation of the
+        // by-value projectJac() result to an auto variable would leave a
+        // dangling reference to the destroyed temporary once this statement ends.
+        Eigen::Matrix<double,2,3> projectJac = -pCamera->projectJac(xyz_trans);
 
         _jacobianOplusXi =  projectJac * T.rotation().toRotationMatrix();
 

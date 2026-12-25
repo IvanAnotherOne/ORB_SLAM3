@@ -258,8 +258,8 @@ class GDirection
 {
 public:
     EIGEN_MAKE_ALIGNED_OPERATOR_NEW
-    GDirection(){}
-    GDirection(Eigen::Matrix3d pRwg): Rwg(pRwg){}
+    GDirection(): Rwg(Eigen::Matrix3d::Zero()), Rgw(Eigen::Matrix3d::Zero()), its(0) {}
+    GDirection(Eigen::Matrix3d pRwg): Rwg(pRwg), Rgw(Eigen::Matrix3d::Zero()), its(0) {}
 
     void Update(const double *pu)
     {

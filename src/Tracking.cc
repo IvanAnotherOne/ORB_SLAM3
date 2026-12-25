@@ -626,7 +626,7 @@ bool Tracking::ParseCamParamFile(cv::FileStorage &fSettings)
     string sCameraName = fSettings["Camera.type"];
     if(sCameraName == "PinHole")
     {
-        float fx, fy, cx, cy;
+        float fx = 0.f, fy = 0.f, cx = 0.f, cy = 0.f;
         mImageScale = 1.f;
 
         // Camera calibration parameters
@@ -782,8 +782,8 @@ bool Tracking::ParseCamParamFile(cv::FileStorage &fSettings)
     }
     else if(sCameraName == "KannalaBrandt8")
     {
-        float fx, fy, cx, cy;
-        float k1, k2, k3, k4;
+        float fx = 0.f, fy = 0.f, cx = 0.f, cy = 0.f;
+        float k1 = 0.f, k2 = 0.f, k3 = 0.f, k4 = 0.f;
         mImageScale = 1.f;
 
         // Camera calibration parameters
@@ -1218,8 +1218,8 @@ bool Tracking::ParseCamParamFile(cv::FileStorage &fSettings)
 bool Tracking::ParseORBParamFile(cv::FileStorage &fSettings)
 {
     bool b_miss_params = false;
-    int nFeatures, nLevels, fIniThFAST, fMinThFAST;
-    float fScaleFactor;
+    int nFeatures = 0, nLevels = 0, fIniThFAST = 0, fMinThFAST = 0;
+    float fScaleFactor = 0.f;
 
     cv::FileNode node = fSettings["ORBextractor.nFeatures"];
     if(!node.empty() && node.isInt())
@@ -1336,7 +1336,7 @@ bool Tracking::ParseIMUParamFile(cv::FileStorage &fSettings)
 
 
 
-    float Ng, Na, Ngw, Naw;
+    float Ng = 0.f, Na = 0.f, Ngw = 0.f, Naw = 0.f;
 
     node = fSettings["IMU.Frequency"];
     if(!node.empty() && node.isInt())
@@ -1924,7 +1924,7 @@ void Tracking::Track()
     else
     {
         // System is initialized. Track Frame.
-        bool bOK;
+        bool bOK = false;
 
 #ifdef REGISTER_TIMES
         std::chrono::steady_clock::time_point time_StartPosePred = std::chrono::steady_clock::now();

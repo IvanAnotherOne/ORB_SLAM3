@@ -23,9 +23,16 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_COMPILE_WARNING_AS_ERROR ON)
 
+# -Wno-error=aggressive-loop-optimizations: GCC's -O3 loop optimizer raises a
+# false-positive "iteration 2147483648 invokes undefined behavior" on the bounded
+# for(int j=i; j<2; j++) { is >> information()(i,j); ... } read/write loops in
+# g2o's types_*_dof_expmap.cpp and our own OptimizableTypes.cpp. Those loops are
+# trivially bounded (it only ever runs twice), so keep the diagnostic visible but
+# not fatal. Scoped to GNU because Clang has no such warning.
 add_compile_options(
     "$<$<COMPILE_LANG_AND_ID:CXX,GNU,Clang,AppleClang>:-Wall;-Wextra;-Wno-error=deprecated-declarations;-Wno-error=overloaded-virtual>"
     "$<$<COMPILE_LANG_AND_ID:CXX,MSVC>:/W4>"
+    "$<$<COMPILE_LANG_AND_ID:CXX,GNU>:-Wno-error=aggressive-loop-optimizations>"
 )
 
 # The OpenCV / pango libraries installed under /usr/local were built with a newer

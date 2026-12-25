@@ -27,13 +27,12 @@ class FClass
   class TDescriptor;
   typedef const TDescriptor *pDescriptor;
   
-  /**
-   * Calculates the mean value of a set of descriptors
-   * @param descriptors
-   * @param mean mean descriptor
-   */
-  virtual void meanValue(const std::vector<pDescriptor> &descriptors, 
-    TDescriptor &mean) = 0;
+  // NOTE: Upstream DBoW2 declared a pure-virtual meanValue() here. In this
+  // vendored copy FORB implements meanValue() as a *static* member (see
+  // FORB.h), and TemplatedVocabulary invokes it as F::meanValue(...). The
+  // virtual was therefore never overridden or dispatched through the vtable;
+  // it only existed to be hidden by FORB::meanValue, which triggered
+  // -Woverloaded-virtual. Removed as dead code (no behavior change).
   
   /**
    * Calculates the distance between two descriptors
